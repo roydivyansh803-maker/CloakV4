@@ -42,6 +42,7 @@ enum touch_gui_button_id : u8
 
 	// formerly "rare controls bar"
 	chat_id,
+	cheatmenu_id,
 	inventory_id,
 	drop_id,
 	exit_id,

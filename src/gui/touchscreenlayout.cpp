@@ -33,6 +33,7 @@ const char *button_names[] = {
 	"overflow",
 
 	"chat",
+	"cheatmenu",
 	"inventory",
 	"drop",
 	"exit",
@@ -63,6 +64,7 @@ const char *button_titles[] = {
 	N_("Overflow menu"),
 
 	N_("Chat"),
+	N_("Toggle Click GUI"),
 	N_("Inventory"),
 	N_("Drop"),
 	N_("Exit"),
@@ -92,6 +94,7 @@ const char *button_image_names[] = {
 	"overflow_btn.png",
 
 	"chat_btn.png",
+	"missing-image.png",
 	"inventory_btn.png",
 	"drop_btn.png",
 	"exit_btn.png",
@@ -196,6 +199,10 @@ const ButtonLayout::ButtonMap ButtonLayout::default_data {
 	{overflow_id, {
 		v2f(1.0f, 1.0f),
 		v2f(-0.75f, -5.0f),
+	}},
+	{cheatmenu_id, {
+		v2f(1.0f, 1.0f),
+		v2f(-0.75f, -6.5f),
 	}},
 };
 
