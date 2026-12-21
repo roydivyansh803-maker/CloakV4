@@ -69,8 +69,10 @@ public:
 	{
 		if (m_stack.empty())
 			return false;
-		GUIModalMenu *mm = dynamic_cast<GUIModalMenu*>(m_stack.back());
-		return mm && mm->preprocessEvent(event);
+		gui::IGUIElement *top = m_stack.back();
+		if (auto *mm = dynamic_cast<GUIModalMenu *>(top))
+			return mm->preprocessEvent(event);
+		return event.EventType == EET_TOUCH_INPUT_EVENT && top->OnEvent(event);
 	}
 
 	size_t menuCount() const
