@@ -484,6 +484,7 @@ void NewMenu::create()
 
 void NewMenu::close()
 {
+    m_touch_pointer_active = false;
     for (size_t i = 0; i < cheatSettingTextFields.size(); ++i) {
         for (size_t c = 0; c < cheatSettingTextFields[i].size(); ++c) {
             for (size_t s = 0; s < cheatSettingTextFields[i][c].size(); ++s) {
@@ -684,6 +685,51 @@ bool NewMenu::OnEvent(const irr::SEvent& event)
     s32 screenWidth = Environment->getVideoDriver()->getScreenSize().Width, screenHeight = Environment->getVideoDriver()->getScreenSize().Height;
     if (!m_is_open) {
         return false;
+    }
+    if (event.EventType == irr::EET_TOUCH_INPUT_EVENT) {
+        const auto &touch = event.TouchInput;
+        if (touch.Event == irr::ETIE_PRESSED_DOWN) {
+            if (m_touch_pointer_active || touch.touchedCount != 1)
+                return false;
+            m_touch_pointer_active = true;
+            m_touch_pointer_id = touch.ID;
+        } else if (!m_touch_pointer_active || touch.ID != m_touch_pointer_id) {
+            return false;
+        }
+
+        irr::SEvent mouse_event{};
+        mouse_event.EventType = irr::EET_MOUSE_INPUT_EVENT;
+        mouse_event.MouseInput.X = touch.X;
+        mouse_event.MouseInput.Y = touch.Y;
+        mouse_event.MouseInput.Simulated = true;
+        auto position = core::position2d<s32>(touch.X, touch.Y);
+        auto hovered = Environment->getRootGUIElement()->getElementFromPoint(position);
+        if (touch.Event == irr::ETIE_PRESSED_DOWN)
+            Environment->setFocus(hovered);
+
+        switch (touch.Event) {
+        case irr::ETIE_PRESSED_DOWN:
+            mouse_event.MouseInput.Event = irr::EMIE_LMOUSE_PRESSED_DOWN;
+            mouse_event.MouseInput.ButtonStates = irr::EMBSM_LEFT;
+            break;
+        case irr::ETIE_MOVED:
+            mouse_event.MouseInput.Event = irr::EMIE_MOUSE_MOVED;
+            mouse_event.MouseInput.ButtonStates = irr::EMBSM_LEFT;
+            break;
+        case irr::ETIE_LEFT_UP:
+            mouse_event.MouseInput.Event = irr::EMIE_LMOUSE_LEFT_UP;
+            mouse_event.MouseInput.ButtonStates = 0;
+            m_touch_pointer_active = false;
+            break;
+        default:
+            return false;
+        }
+
+        auto target = Environment->getFocus();
+        bool handled = target && target->OnEvent(mouse_event);
+        if (!handled && hovered && target != hovered)
+            hovered->OnEvent(mouse_event);
+        return true;
     }
     GET_SCRIPT_POINTER_BOOL  
     if (event.EventType == irr::EET_KEY_INPUT_EVENT)

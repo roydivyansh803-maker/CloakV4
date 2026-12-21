@@ -112,6 +112,8 @@ private:
     const s32 slider_width_padding = category_height * 0.3;
     const s32 selection_box_padding = category_height * 0.1;
     bool m_is_open = false; 
+    bool m_touch_pointer_active = false;
+    size_t m_touch_pointer_id = 0;
     int draggedRectIndex = 0;
     int draggedSliderCategoryIndex = 0;
     int draggedSliderCheatIndex = 0;
