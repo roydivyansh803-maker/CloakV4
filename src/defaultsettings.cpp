@@ -461,7 +461,11 @@ void set_default_settings()
 	settings->setDefault("opengl_debug", "false");
 #else
 	settings->setDefault("show_debug", "true");
+#ifdef __ANDROID__
+	settings->setDefault("opengl_debug", "false");
+#else
 	settings->setDefault("opengl_debug", "true");
+#endif
 #endif
 	settings->setDefault("fsaa", "2");
 	settings->setDefault("undersampling", "1");
