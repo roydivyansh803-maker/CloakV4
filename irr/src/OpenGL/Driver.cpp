@@ -22,6 +22,7 @@
 #include "os.h"
 
 #include "mt_opengl.h"
+#include <string_view>
 
 namespace irr
 {
@@ -132,6 +133,13 @@ void APIENTRY COpenGL3DriverBase::debugCb(GLenum source, GLenum type, GLuint id,
 
 void COpenGL3DriverBase::debugCb(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message)
 {
+#ifdef __ANDROID__
+	if (type == GL_DEBUG_TYPE_PERFORMANCE &&
+			std::string_view(message, length).find(
+					"Namespace collision detected, using slow path") != std::string_view::npos)
+		return;
+#endif
+
 	// shader compiler can be very noisy
 	if (source == GL_DEBUG_SOURCE_SHADER_COMPILER && severity == GL_DEBUG_SEVERITY_NOTIFICATION)
 		return;
